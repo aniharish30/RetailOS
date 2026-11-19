@@ -134,10 +134,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: const Icon(Icons.terminal_rounded, size: 14, color: AppColors.primary),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    _service.businessName,
-                    style: AppTypography.cardHeading.copyWith(fontWeight: FontWeight.w700),
-                    overflow: TextOverflow.ellipsis,
+                  Expanded(
+                    child: Text(
+                      _service.businessName,
+                      style: AppTypography.cardHeading.copyWith(fontWeight: FontWeight.w700),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -206,22 +208,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildGreetingSection() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Good morning, Harish',
-              style: AppTypography.pageHeading.copyWith(fontSize: 22),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Store trading performance is running +12.4% ahead of yesterday.',
-              style: AppTypography.bodySmall,
-            ),
-          ],
+        Text(
+          'Good morning, Harish',
+          style: AppTypography.pageHeading.copyWith(fontSize: 22),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Store trading performance is running +12.4% ahead of yesterday.',
+          style: AppTypography.bodySmall,
         ),
       ],
     );
@@ -419,13 +416,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
-                  const SizedBox(width: 8),
-                  Text('Low Stock Alerts (${lowStockItems.length})', style: AppTypography.cardHeading),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Low Stock Alerts (${lowStockItems.length})',
+                        style: AppTypography.cardHeading,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               const AppStatusBadge(label: 'Action Needed', type: BadgeType.warning),
             ],
           ),

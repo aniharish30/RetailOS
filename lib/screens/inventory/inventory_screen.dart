@@ -86,12 +86,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             child: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
                           ),
                           const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('$lowStock SKUs', style: AppTypography.cardHeading.copyWith(color: AppColors.warning)),
-                              Text('Low Stock Alerts', style: AppTypography.bodySmall),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('$lowStock SKUs', style: AppTypography.cardHeading.copyWith(color: AppColors.warning), overflow: TextOverflow.ellipsis),
+                                Text('Low Stock Alerts', style: AppTypography.bodySmall, overflow: TextOverflow.ellipsis),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -112,12 +114,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             child: const Icon(Icons.cancel_outlined, color: AppColors.error, size: 20),
                           ),
                           const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('$outOfStock SKUs', style: AppTypography.cardHeading.copyWith(color: AppColors.error)),
-                              Text('Out of Stock', style: AppTypography.bodySmall),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('$outOfStock SKUs', style: AppTypography.cardHeading.copyWith(color: AppColors.error), overflow: TextOverflow.ellipsis),
+                                Text('Out of Stock', style: AppTypography.bodySmall, overflow: TextOverflow.ellipsis),
+                              ],
+                            ),
                           ),
                         ],
                       ),

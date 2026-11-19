@@ -288,23 +288,26 @@ class _PosScreenState extends State<PosScreen> {
               child: SafeArea(
                 child: Row(
                   children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('$cartCount items in cart', style: AppTypography.bodySmall),
-                        Text(
-                          CurrencyFormatter.format(cartTotal),
-                          style: AppTypography.financialLarge.copyWith(fontSize: 18, color: AppColors.primary),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('$cartCount items in cart', style: AppTypography.bodySmall, overflow: TextOverflow.ellipsis),
+                          Text(
+                            CurrencyFormatter.format(cartTotal),
+                            style: AppTypography.financialLarge.copyWith(fontSize: 17, color: AppColors.primary),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: _openCartSheet,
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(10),
@@ -319,7 +322,7 @@ class _PosScreenState extends State<PosScreen> {
                         backgroundColor: AppColors.primary,
                         foregroundColor: const Color(0xFF101312),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                       label: const Text('Checkout', style: TextStyle(fontWeight: FontWeight.w700)),

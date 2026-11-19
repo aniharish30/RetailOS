@@ -28,7 +28,7 @@ class AppMetricCard extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -36,29 +36,37 @@ class AppMetricCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: AppTypography.label.copyWith(color: AppColors.textSecondary),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.label.copyWith(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              if (icon != null)
+              if (icon != null) ...[
+                const SizedBox(width: 4),
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     color: (iconColor ?? AppColors.primary).withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     icon,
-                    size: 16,
+                    size: 15,
                     color: iconColor ?? AppColors.primary,
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
           Text(
             value,
-            style: AppTypography.financialLarge.copyWith(fontSize: 22),
+            style: AppTypography.financialLarge.copyWith(fontSize: 20),
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
@@ -67,18 +75,19 @@ class AppMetricCard extends StatelessWidget {
               if (percentageChange != null) ...[
                 Icon(
                   isPositive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                  size: 14,
+                  size: 13,
                   color: isPositive ? AppColors.success : AppColors.error,
                 ),
-                const SizedBox(width: 3),
+                const SizedBox(width: 2),
                 Text(
                   '${percentageChange!.abs().toStringAsFixed(1)}%',
                   style: AppTypography.labelSmall.copyWith(
                     color: isPositive ? AppColors.success : AppColors.error,
                     fontWeight: FontWeight.w600,
+                    fontSize: 10,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
               ],
               if (comparisonText != null)
                 Expanded(
@@ -86,6 +95,7 @@ class AppMetricCard extends StatelessWidget {
                     comparisonText!,
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textMuted,
+                      fontSize: 10,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
