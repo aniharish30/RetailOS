@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+.dart_tool/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
