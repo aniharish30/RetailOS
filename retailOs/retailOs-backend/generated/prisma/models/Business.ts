@@ -28,21 +28,30 @@ export type BusinessMinAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  category: string | null
+  currency: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type BusinessMaxAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  category: string | null
+  currency: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type BusinessCountAggregateOutputType = {
   id: number
   name: number
   slug: number
+  category: number
+  currency: number
   createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -51,21 +60,30 @@ export type BusinessMinAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  category?: true
+  currency?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type BusinessMaxAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  category?: true
+  currency?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type BusinessCountAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  category?: true
+  currency?: true
   createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -145,7 +163,10 @@ export type BusinessGroupByOutputType = {
   id: string
   name: string
   slug: string
+  category: string | null
+  currency: string
   createdAt: Date
+  updatedAt: Date
   _count: BusinessCountAggregateOutputType | null
   _min: BusinessMinAggregateOutputType | null
   _max: BusinessMaxAggregateOutputType | null
@@ -173,14 +194,24 @@ export type BusinessWhereInput = {
   id?: Prisma.UuidFilter<"Business"> | string
   name?: Prisma.StringFilter<"Business"> | string
   slug?: Prisma.StringFilter<"Business"> | string
+  category?: Prisma.StringNullableFilter<"Business"> | string | null
+  currency?: Prisma.StringFilter<"Business"> | string
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
+  memberships?: Prisma.MembershipListRelationFilter
+  branches?: Prisma.BranchListRelationFilter
 }
 
 export type BusinessOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  memberships?: Prisma.MembershipOrderByRelationAggregateInput
+  branches?: Prisma.BranchOrderByRelationAggregateInput
 }
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -190,14 +221,22 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.BusinessWhereInput[]
   NOT?: Prisma.BusinessWhereInput | Prisma.BusinessWhereInput[]
   name?: Prisma.StringFilter<"Business"> | string
+  category?: Prisma.StringNullableFilter<"Business"> | string | null
+  currency?: Prisma.StringFilter<"Business"> | string
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
+  memberships?: Prisma.MembershipListRelationFilter
+  branches?: Prisma.BranchListRelationFilter
 }, "id" | "slug">
 
 export type BusinessOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.BusinessCountOrderByAggregateInput
   _max?: Prisma.BusinessMaxOrderByAggregateInput
   _min?: Prisma.BusinessMinOrderByAggregateInput
@@ -210,127 +249,379 @@ export type BusinessScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Business"> | string
   name?: Prisma.StringWithAggregatesFilter<"Business"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Business"> | string
+  category?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
+  currency?: Prisma.StringWithAggregatesFilter<"Business"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
 }
 
 export type BusinessCreateInput = {
   id?: string
   name: string
   slug: string
+  category?: string | null
+  currency?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipCreateNestedManyWithoutBusinessInput
+  branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateInput = {
   id?: string
   name: string
   slug: string
+  category?: string | null
+  currency?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutBusinessInput
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUpdateManyWithoutBusinessNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutBusinessNestedInput
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyInput = {
   id?: string
   name: string
   slug: string
+  category?: string | null
+  currency?: string
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type BusinessUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BusinessUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BusinessCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type BusinessMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type BusinessMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type BusinessScalarRelationFilter = {
+  is?: Prisma.BusinessWhereInput
+  isNot?: Prisma.BusinessWhereInput
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type BusinessCreateNestedOneWithoutMembershipsInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutMembershipsInput, Prisma.BusinessUncheckedCreateWithoutMembershipsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutMembershipsInput
+  connect?: Prisma.BusinessWhereUniqueInput
 }
 
+export type BusinessUpdateOneRequiredWithoutMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutMembershipsInput, Prisma.BusinessUncheckedCreateWithoutMembershipsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutMembershipsInput
+  upsert?: Prisma.BusinessUpsertWithoutMembershipsInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutMembershipsInput, Prisma.BusinessUpdateWithoutMembershipsInput>, Prisma.BusinessUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type BusinessCreateNestedOneWithoutBranchesInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBranchesInput, Prisma.BusinessUncheckedCreateWithoutBranchesInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBranchesInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutBranchesNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBranchesInput, Prisma.BusinessUncheckedCreateWithoutBranchesInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBranchesInput
+  upsert?: Prisma.BusinessUpsertWithoutBranchesInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutBranchesInput, Prisma.BusinessUpdateWithoutBranchesInput>, Prisma.BusinessUncheckedUpdateWithoutBranchesInput>
+}
+
+export type BusinessCreateWithoutMembershipsInput = {
+  id?: string
+  name: string
+  slug: string
+  category?: string | null
+  currency?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutMembershipsInput = {
+  id?: string
+  name: string
+  slug: string
+  category?: string | null
+  currency?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutMembershipsInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutMembershipsInput, Prisma.BusinessUncheckedCreateWithoutMembershipsInput>
+}
+
+export type BusinessUpsertWithoutMembershipsInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutMembershipsInput, Prisma.BusinessUncheckedUpdateWithoutMembershipsInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutMembershipsInput, Prisma.BusinessUncheckedCreateWithoutMembershipsInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutMembershipsInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutMembershipsInput, Prisma.BusinessUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type BusinessUpdateWithoutMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessCreateWithoutBranchesInput = {
+  id?: string
+  name: string
+  slug: string
+  category?: string | null
+  currency?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutBranchesInput = {
+  id?: string
+  name: string
+  slug: string
+  category?: string | null
+  currency?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutBranchesInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBranchesInput, Prisma.BusinessUncheckedCreateWithoutBranchesInput>
+}
+
+export type BusinessUpsertWithoutBranchesInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutBranchesInput, Prisma.BusinessUncheckedUpdateWithoutBranchesInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBranchesInput, Prisma.BusinessUncheckedCreateWithoutBranchesInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutBranchesInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutBranchesInput, Prisma.BusinessUncheckedUpdateWithoutBranchesInput>
+}
+
+export type BusinessUpdateWithoutBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutBranchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+
+/**
+ * Count Type BusinessCountOutputType
+ */
+
+export type BusinessCountOutputType = {
+  memberships: number
+  branches: number
+}
+
+export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  memberships?: boolean | BusinessCountOutputTypeCountMembershipsArgs
+  branches?: boolean | BusinessCountOutputTypeCountBranchesArgs
+}
+
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BusinessCountOutputType
+   */
+  select?: Prisma.BusinessCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MembershipWhereInput
+}
+
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BranchWhereInput
+}
 
 
 export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
+  category?: boolean
+  currency?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  memberships?: boolean | Prisma.Business$membershipsArgs<ExtArgs>
+  branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
+  _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["business"]>
 
 export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
+  category?: boolean
+  currency?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
 
 export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
+  category?: boolean
+  currency?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
 
 export type BusinessSelectScalar = {
   id?: boolean
   name?: boolean
   slug?: boolean
+  category?: boolean
+  currency?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "createdAt", ExtArgs["result"]["business"]>
+export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "category" | "currency" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  memberships?: boolean | Prisma.Business$membershipsArgs<ExtArgs>
+  branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
+  _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type BusinessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type BusinessIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Business"
-  objects: {}
+  objects: {
+    memberships: Prisma.$MembershipPayload<ExtArgs>[]
+    branches: Prisma.$BranchPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
     slug: string
+    category: string | null
+    currency: string
     createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["business"]>
   composites: {}
 }
@@ -725,6 +1016,8 @@ readonly fields: BusinessFieldRefs;
  */
 export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  memberships<T extends Prisma.Business$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  branches<T extends Prisma.Business$branchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -757,7 +1050,10 @@ export interface BusinessFieldRefs {
   readonly id: Prisma.FieldRef<"Business", 'String'>
   readonly name: Prisma.FieldRef<"Business", 'String'>
   readonly slug: Prisma.FieldRef<"Business", 'String'>
+  readonly category: Prisma.FieldRef<"Business", 'String'>
+  readonly currency: Prisma.FieldRef<"Business", 'String'>
   readonly createdAt: Prisma.FieldRef<"Business", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Business", 'DateTime'>
 }
     
 
@@ -774,6 +1070,10 @@ export type BusinessFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Business
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
   /**
    * Filter, which Business to fetch.
    */
@@ -793,6 +1093,10 @@ export type BusinessFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
+  /**
    * Filter, which Business to fetch.
    */
   where: Prisma.BusinessWhereUniqueInput
@@ -810,6 +1114,10 @@ export type BusinessFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the Business
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
   /**
    * Filter, which Business to fetch.
    */
@@ -859,6 +1167,10 @@ export type BusinessFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
+  /**
    * Filter, which Business to fetch.
    */
   where?: Prisma.BusinessWhereInput
@@ -906,6 +1218,10 @@ export type BusinessFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Business
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
   /**
    * Filter, which Businesses to fetch.
    */
@@ -955,6 +1271,10 @@ export type BusinessCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
+  /**
    * The data needed to create a Business.
    */
   data: Prisma.XOR<Prisma.BusinessCreateInput, Prisma.BusinessUncheckedCreateInput>
@@ -1002,6 +1322,10 @@ export type BusinessUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Business
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
   /**
    * The data needed to update a Business.
    */
@@ -1069,6 +1393,10 @@ export type BusinessUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
+  /**
    * The filter to search for the Business to update in case it exists.
    */
   where: Prisma.BusinessWhereUniqueInput
@@ -1095,6 +1423,10 @@ export type BusinessDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
+  /**
    * Filter which Business to delete.
    */
   where: Prisma.BusinessWhereUniqueInput
@@ -1115,6 +1447,54 @@ export type BusinessDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Business.memberships
+ */
+export type Business$membershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Membership
+   */
+  select?: Prisma.MembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Membership
+   */
+  omit?: Prisma.MembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MembershipInclude<ExtArgs> | null
+  where?: Prisma.MembershipWhereInput
+  orderBy?: Prisma.MembershipOrderByWithRelationInput | Prisma.MembershipOrderByWithRelationInput[]
+  cursor?: Prisma.MembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MembershipScalarFieldEnum | Prisma.MembershipScalarFieldEnum[]
+}
+
+/**
+ * Business.branches
+ */
+export type Business$branchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
+  orderBy?: Prisma.BranchOrderByWithRelationInput | Prisma.BranchOrderByWithRelationInput[]
+  cursor?: Prisma.BranchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BranchScalarFieldEnum | Prisma.BranchScalarFieldEnum[]
+}
+
+/**
  * Business without action
  */
 export type BusinessDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1126,4 +1506,8 @@ export type BusinessDefaultArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Business
    */
   omit?: Prisma.BusinessOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessInclude<ExtArgs> | null
 }
