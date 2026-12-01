@@ -21,6 +21,9 @@ router.post('/refresh', validateRefreshToken, AuthController.refresh);
 // POST /api/v1/auth/logout
 router.post('/logout', AuthController.logout);
 
+// POST /api/v1/auth/change-password (Authenticated)
+router.post('/change-password', authenticate, AuthController.changePassword);
+
 // GET /api/v1/auth/me (Authenticated)
 router.get('/me', authenticate, AuthController.me);
 

@@ -1,10 +1,12 @@
-import pg from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../generated/prisma/client.ts';
+import pkg from '../../generated/prisma/index.js';
 import { config } from './env.js';
+import 'dotenv/config';
+
+const { PrismaClient } = pkg;
+export const Decimal = pkg.Prisma.Decimal;
 
 let prismaInstance = null;
-let poolInstance = null;
 
 export function getPrismaClient() {
   if (!prismaInstance) {
@@ -12,15 +14,12 @@ export function getPrismaClient() {
       throw new Error('DATABASE_URL is required to initialize Prisma Client.');
     }
 
-    // Use a pg.Pool for robust connection management with Neon serverless
-    poolInstance = new pg.Pool({
+    const adapter = new PrismaPg({
       connectionString: config.databaseUrl,
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
     });
-
-    const adapter = new PrismaPg(poolInstance);
 
     prismaInstance = new PrismaClient({
       adapter,
@@ -35,7 +34,6 @@ export const prisma = getPrismaClient();
 
 export async function checkDatabaseHealth() {
   try {
-    // Perform a lightweight ping to the database
     await prisma.$queryRaw`SELECT 1`;
     return { connected: true };
   } catch (error) {
@@ -50,9 +48,5 @@ export async function disconnectPrisma() {
   if (prismaInstance) {
     await prismaInstance.$disconnect();
     prismaInstance = null;
-  }
-  if (poolInstance) {
-    await poolInstance.end();
-    poolInstance = null;
   }
 }

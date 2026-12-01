@@ -37,7 +37,6 @@ export function validateRegister(req, res, next) {
   if (phone && typeof phone === 'string') {
     req.body.phone = phone.trim();
   }
-
   next();
 }
 
@@ -129,7 +128,7 @@ export function validateCreateBusiness(req, res, next) {
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return res.status(400).json({
       success: false,
-      error: 'Validation Error',
+      error: 'ValidationError',
       message: 'Business name is required.',
     });
   }
@@ -138,7 +137,7 @@ export function validateCreateBusiness(req, res, next) {
   if (trimmedName.length < 2 || trimmedName.length > 100) {
     return res.status(400).json({
       success: false,
-      error: 'Validation Error',
+      error: 'ValidationError',
       message: 'Business name must be between 2 and 100 characters long.',
     });
   }
@@ -147,34 +146,29 @@ export function validateCreateBusiness(req, res, next) {
     if (typeof slug !== 'string' || slug.trim().length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Validation Error',
+        error: 'ValidationError',
         message: 'If provided, slug must be a non-empty string.',
       });
     }
-
     const trimmedSlug = slug.trim();
     if (trimmedSlug.length < 2 || trimmedSlug.length > 100) {
       return res.status(400).json({
         success: false,
-        error: 'Validation Error',
+        error: 'ValidationError',
         message: 'Slug must be between 2 and 100 characters long.',
       });
     }
-
     if (!SLUG_REGEX.test(trimmedSlug)) {
       return res.status(400).json({
         success: false,
-        error: 'Validation Error',
+        error: 'ValidationError',
         message: 'Slug must contain only lowercase letters, numbers, and single hyphens between words.',
       });
     }
+    req.body.slug = trimmedSlug;
   }
 
   req.body.name = trimmedName;
-  if (slug) {
-    req.body.slug = slug.trim();
-  }
-
   next();
 }
 
@@ -184,15 +178,170 @@ export function validateCreateBusiness(req, res, next) {
 export function validateUuidParam(paramName = 'id') {
   return (req, res, next) => {
     const value = req.params[paramName];
-
     if (!value || !UUID_REGEX.test(value)) {
       return res.status(400).json({
         success: false,
-        error: 'Validation Error',
+        error: 'ValidationError',
         message: `Invalid identifier format for '${paramName}'. Must be a valid UUID.`,
       });
     }
-
     next();
   };
+}
+
+/**
+ * Validates payload for creating a purchase order.
+ */
+export function validatePurchaseCreate(req, res, next) {
+  const { businessId, branchId, supplierName } = req.body || {};
+
+  if (!businessId || typeof businessId !== 'string' || !UUID_REGEX.test(businessId)) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'Valid businessId is required.',
+    });
+  }
+
+  if (!branchId || typeof branchId !== 'string' || !UUID_REGEX.test(branchId)) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'Valid branchId is required.',
+    });
+  }
+
+  if (!supplierName || typeof supplierName !== 'string' || supplierName.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'Supplier name is required.',
+    });
+  }
+
+  req.body.businessId = businessId;
+  req.body.branchId = branchId;
+  req.body.supplierName = supplierName.trim();
+  next();
+}
+
+/**
+ * Validates payload for adding items to a purchase order.
+ */
+export function validatePurchaseItemCreate(req, res, next) {
+  const { items } = req.body || {};
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'At least one purchase item must be provided.',
+    });
+  }
+  const seen = new Set();
+  for (const it of items) {
+    const { productId, orderedQuantity, unitCost } = it;
+    if (!productId || typeof productId !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: 'Each item must have a valid productId.',
+      });
+    }
+    if (seen.has(productId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: `Duplicate productId ${productId} in items.`,
+      });
+    }
+    seen.add(productId);
+    if (orderedQuantity === undefined || isNaN(Number(orderedQuantity)) || Number(orderedQuantity) <= 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: 'orderedQuantity must be a positive number.',
+      });
+    }
+    if (unitCost === undefined || isNaN(Number(unitCost)) || Number(unitCost) < 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: 'unitCost must be a non‑negative number.',
+      });
+    }
+  }
+  req.body.items = items;
+  next();
+}
+
+/**
+ * Validates payload for receiving stock.
+ */
+export function validateReceivePayload(req, res, next) {
+  const { idempotencyKey, receiptNumber, branchId, items } = req.body || {};
+
+  if (!idempotencyKey || typeof idempotencyKey !== 'string' || idempotencyKey.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'idempotencyKey is required.',
+    });
+  }
+
+  if (!receiptNumber || typeof receiptNumber !== 'string' || receiptNumber.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'receiptNumber is required.',
+    });
+  }
+
+  if (!branchId || typeof branchId !== 'string' || branchId.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'branchId is required.',
+    });
+  }
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'At least one receipt item must be provided.',
+    });
+  }
+
+  const seen = new Set();
+  for (const it of items) {
+    const { purchaseItemId, quantityReceived } = it;
+    if (!purchaseItemId || typeof purchaseItemId !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: 'purchaseItemId is required for each receipt item.',
+      });
+    }
+    if (seen.has(purchaseItemId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: `Duplicate purchaseItemId ${purchaseItemId} in receipt.`,
+      });
+    }
+    seen.add(purchaseItemId);
+    if (quantityReceived === undefined || isNaN(Number(quantityReceived)) || Number(quantityReceived) <= 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'ValidationError',
+        message: 'quantityReceived must be a positive number.',
+      });
+    }
+  }
+
+  req.body.idempotencyKey = idempotencyKey.trim();
+  req.body.receiptNumber = receiptNumber.trim();
+  req.body.branchId = branchId.trim();
+  req.body.items = items;
+  next();
 }

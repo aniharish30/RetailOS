@@ -325,4 +325,53 @@ export class AuthService {
       })),
     };
   }
+
+  /**
+   * Changes the authenticated user's password.
+   * 
+   * @param {Object} params
+   * @param {string} params.userId
+   * @param {string} params.currentPassword
+   * @param {string} params.newPassword
+   * @returns {Promise<{ success: boolean }>}
+   */
+  static async changePassword({ userId, currentPassword, newPassword }) {
+    if (!currentPassword || !newPassword) {
+      const err = new Error('Current password and new password are required.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      const err = new Error('New password must be at least 8 characters long.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    });
+
+    if (!user) {
+      const err = new Error('User not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const isMatch = await comparePassword(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      const err = new Error('Current password is incorrect.');
+      err.statusCode = 401;
+      throw err;
+    }
+
+    const newHash = await hashPassword(newPassword);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newHash },
+    });
+
+    return { success: true };
+  }
 }

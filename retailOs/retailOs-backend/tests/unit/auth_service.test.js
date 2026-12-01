@@ -257,6 +257,76 @@ describe('AuthService (with safe mocks)', () => {
       }
     });
   });
+
+  describe('changePassword', () => {
+    it('should reject short new password (< 8 chars)', async () => {
+      await assert.rejects(
+        async () => {
+          await AuthService.changePassword({
+            userId: dummyUser.id,
+            currentPassword: 'CurrentPassword123!',
+            newPassword: 'short',
+          });
+        },
+        (err) => {
+          assert.strictEqual(err.statusCode, 400);
+          return true;
+        }
+      );
+    });
+
+    it('should reject incorrect current password', async () => {
+      const realHash = await hashPassword('CorrectCurrent123!');
+      const origFindUnique = prisma.user.findUnique;
+      prisma.user.findUnique = async () => ({ id: dummyUser.id, passwordHash: realHash });
+
+      try {
+        await assert.rejects(
+          async () => {
+            await AuthService.changePassword({
+              userId: dummyUser.id,
+              currentPassword: 'WrongPassword123!',
+              newPassword: 'BrandNewPassword123!',
+            });
+          },
+          (err) => {
+            assert.strictEqual(err.statusCode, 401);
+            assert.ok(err.message.includes('Current password is incorrect'));
+            return true;
+          }
+        );
+      } finally {
+        prisma.user.findUnique = origFindUnique;
+      }
+    });
+
+    it('should change password successfully when current password matches', async () => {
+      const realHash = await hashPassword('CorrectCurrent123!');
+      const origFindUnique = prisma.user.findUnique;
+      const origUpdate = prisma.user.update;
+
+      let updatedHash = null;
+      prisma.user.findUnique = async () => ({ id: dummyUser.id, passwordHash: realHash });
+      prisma.user.update = async ({ data }) => {
+        updatedHash = data.passwordHash;
+        return { id: dummyUser.id };
+      };
+
+      try {
+        const result = await AuthService.changePassword({
+          userId: dummyUser.id,
+          currentPassword: 'CorrectCurrent123!',
+          newPassword: 'BrandNewPassword123!',
+        });
+
+        assert.strictEqual(result.success, true);
+        assert.ok(typeof updatedHash === 'string' && updatedHash.length > 0);
+      } finally {
+        prisma.user.findUnique = origFindUnique;
+        prisma.user.update = origUpdate;
+      }
+    });
+  });
 });
 
 describe('OnboardingService (with safe mocks)', () => {

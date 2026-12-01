@@ -94,4 +94,24 @@ export class AuthController {
       next(error);
     }
   }
+
+  /**
+   * POST /api/v1/auth/change-password
+   * Updates password for the authenticated user
+   */
+  static async changePassword(req, res, next) {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const userId = req.user.id;
+
+      await AuthService.changePassword({ userId, currentPassword, newPassword });
+
+      return res.status(200).json({
+        success: true,
+        message: 'Password changed successfully.',
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

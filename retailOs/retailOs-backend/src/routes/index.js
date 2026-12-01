@@ -14,4 +14,9 @@ apiRouter.use('/v1/auth', authRoutes);
 apiRouter.use('/v1/onboarding', onboardingRoutes);
 apiRouter.use('/v1/businesses', businessRoutes);
 
+import purchaseRoutes from './purchaseRoutes.js';
+
 export default apiRouter;
+
+// Register purchase routes under /v1/purchases
+apiRouter.use('/v1/purchases', purchaseRoutes);
