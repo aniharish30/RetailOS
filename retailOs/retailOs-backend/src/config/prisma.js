@@ -1,6 +1,10 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../generated/prisma/client.ts';
+import pkg from '../../generated/prisma/index.js';
 import { config } from './env.js';
+import 'dotenv/config';
+
+const { PrismaClient } = pkg;
+export const Decimal = pkg.Prisma.Decimal;
 
 let prismaInstance = null;
 
@@ -12,6 +16,9 @@ export function getPrismaClient() {
 
     const adapter = new PrismaPg({
       connectionString: config.databaseUrl,
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
     });
 
     prismaInstance = new PrismaClient({
@@ -27,7 +34,6 @@ export const prisma = getPrismaClient();
 
 export async function checkDatabaseHealth() {
   try {
-    // Perform a lightweight ping to the database
     await prisma.$queryRaw`SELECT 1`;
     return { connected: true };
   } catch (error) {
