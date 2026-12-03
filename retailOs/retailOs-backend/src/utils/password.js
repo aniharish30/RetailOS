@@ -1,6 +1,10 @@
 import bcrypt from 'bcryptjs';
 
-const SALT_ROUNDS = 12;
+// Cost 10 is the widely used production standard and keeps logins
+// responsive: with bcryptjs (pure JS) a cost-12 compare takes ~500 ms,
+// cost 10 ~125 ms. Existing hashes keep verifying — bcrypt stores the
+// cost inside each hash, so this only affects newly created hashes.
+const SALT_ROUNDS = 10;
 
 /**
  * Hashes a plaintext password securely using bcrypt.
