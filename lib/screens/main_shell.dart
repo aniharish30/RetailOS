@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
+import '../services/chat_provider.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'products/products_list_screen.dart';
 import 'pos/pos_screen.dart';
@@ -19,10 +21,39 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   late int _selectedIndex;
 
+  /// Screen keys understood by the AI Assistant backend, in tab order.
+  static const List<String> _screenKeys = [
+    'dashboard',
+    'products',
+    'pos',
+    'reports',
+    'settings',
+  ];
+
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reportScreenToAssistant();
+    });
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+    _reportScreenToAssistant();
+  }
+
+  /// Tells the AI Assistant which screen the user is on, so answers
+  /// and suggested questions match the current context.
+  void _reportScreenToAssistant() {
+    try {
+      context
+          .read<ChatProvider>()
+          .setCurrentScreen(_screenKeys[_selectedIndex]);
+    } catch (_) {
+      // ChatProvider not in scope (isolated widget tests): ignore.
+    }
   }
 
   final List<Widget> _pages = const [
@@ -72,7 +103,7 @@ class _MainShellState extends State<MainShell> {
     final isSelected = _selectedIndex == index;
 
     return InkWell(
-      onTap: () => setState(() => _selectedIndex = index),
+      onTap: () => _selectTab(index),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -103,7 +134,7 @@ class _MainShellState extends State<MainShell> {
     final isSelected = _selectedIndex == index;
 
     return InkWell(
-      onTap: () => setState(() => _selectedIndex = index),
+      onTap: () => _selectTab(index),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),

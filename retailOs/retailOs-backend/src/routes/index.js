@@ -3,6 +3,7 @@ import healthRoutes from './healthRoutes.js';
 import authRoutes from './authRoutes.js';
 import onboardingRoutes from './onboardingRoutes.js';
 import businessRoutes from './businessRoutes.js';
+import assistantRoutes from './assistantRoutes.js';
 
 const apiRouter = Router();
 
@@ -13,6 +14,7 @@ apiRouter.use('/', healthRoutes);
 apiRouter.use('/v1/auth', authRoutes);
 apiRouter.use('/v1/onboarding', onboardingRoutes);
 apiRouter.use('/v1/businesses', businessRoutes);
+apiRouter.use('/v1/assistant', assistantRoutes);
 
 import purchaseRoutes from './purchaseRoutes.js';
 

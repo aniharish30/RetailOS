@@ -119,6 +119,69 @@ export function validateOnboarding(req, res, next) {
   next();
 }
 
+const ASSISTANT_SCREENS = [
+  'dashboard',
+  'pos',
+  'products',
+  'inventory',
+  'purchases',
+  'customers',
+  'reports',
+  'settings',
+];
+
+/**
+ * Validates the AI Assistant chat payload.
+ * Body: { message (required, 1-1000 chars), screen? (known screen key),
+ *         branchId? (uuid string), history? (array, max 20 items) }
+ */
+export function validateAssistantChat(req, res, next) {
+  const { message, screen, branchId, history } = req.body || {};
+
+  if (!message || typeof message !== 'string' || message.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'A non-empty message is required.',
+    });
+  }
+
+  if (message.length > 1000) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'Message is too long. Please keep it under 1000 characters.',
+    });
+  }
+
+  if (screen !== undefined && !ASSISTANT_SCREENS.includes(screen)) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'Unknown screen context.',
+    });
+  }
+
+  if (branchId !== undefined && typeof branchId !== 'string') {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'branchId must be a string.',
+    });
+  }
+
+  if (history !== undefined && (!Array.isArray(history) || history.length > 20)) {
+    return res.status(400).json({
+      success: false,
+      error: 'ValidationError',
+      message: 'history must be an array of at most 20 items.',
+    });
+  }
+
+  req.body.message = message.trim();
+  next();
+}
+
 /**
  * Validates request payload for creating a new business (legacy endpoint).
  */
