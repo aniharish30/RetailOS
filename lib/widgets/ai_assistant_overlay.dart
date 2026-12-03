@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -13,11 +15,22 @@ import '../services/chat_provider.dart';
 /// users with a business (SessionStatus.authenticated) — never on the
 /// splash, welcome, login, register or onboarding screens.
 ///
+/// Why the assistant UI lives in its own [Overlay]:
+/// MaterialApp.builder sits ABOVE the Navigator, so widgets placed
+/// there have no Overlay ancestor — but Tooltip (used by the panel's
+/// header buttons) requires one, and without it the tooltip also
+/// corrupts layout (huge phantom sizes → RenderFlex overflows). The
+/// assistant therefore gets one dedicated Overlay layer, which is the
+/// standard way to host floating UI at builder level. The app itself
+/// keeps its own Navigator overlay untouched — nothing is nested
+/// inside anything else's overlay.
+///
 /// Layout:
 /// - The button sits bottom-right, raised above the MainShell bottom
 ///   navigation bar so it never covers POS or navigation actions.
 /// - The panel is a large bottom sheet on narrow (mobile) screens and
-///   a floating card on wider (tablet/web) screens.
+///   a floating card on wider (tablet/web) screens, always capped to
+///   the available space (including the on-screen keyboard inset).
 /// - Closing/minimizing keeps the conversation: state lives in
 ///   ChatProvider above the app, not in this widget.
 class AiAssistantOverlay extends StatelessWidget {
@@ -42,35 +55,81 @@ class AiAssistantOverlay extends StatelessWidget {
       return child;
     }
 
-    final media = MediaQuery.of(context);
-    final isWide = media.size.width >= 700;
-
     return Stack(
       children: [
         child,
-        if (!chat.isOpen)
-          Positioned(
-            right: 16,
-            bottom: 92,
-            child: _AssistantButton(
-              available: chat.isAvailable,
-              onTap: chat.openChat,
-            ),
+        // Full-screen layer hosting the assistant's own Overlay. Only
+        // the button/panel areas are hit-testable; the rest of the
+        // layer lets touches pass through to the app below.
+        Positioned.fill(
+          child: Overlay(
+            initialEntries: [
+              OverlayEntry(
+                builder: (overlayContext) => _AssistantLayer(chat: chat),
+              ),
+            ],
           ),
-        if (chat.isOpen)
-          Positioned(
-            right: isWide ? 20 : 10,
-            left: isWide ? null : 10,
-            bottom: isWide ? 20 : 10,
-            child: SizedBox(
-              width: isWide ? 392 : null,
-              height: isWide
-                  ? 560
-                  : media.size.height * 0.72,
-              child: const AssistantChatPanel(),
-            ),
-          ),
+        ),
+
       ],
+    );
+  }
+}
+
+class _AssistantLayer extends StatelessWidget {
+  final ChatProvider chat;
+
+  const _AssistantLayer({required this.chat});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final isWide = media.size.width >= 700;
+    final keyboardInset = media.viewInsets.bottom;
+
+    // Available height excludes the keyboard so the panel (and its
+    // input field) is never pushed off-screen or overflowed by it.
+    final availableHeight = media.size.height - keyboardInset;
+
+    final double panelWidth;
+    final double panelHeight;
+    if (isWide) {
+      panelWidth = 392;
+      panelHeight = math.min(560, availableHeight - 32);
+    } else {
+      panelWidth = media.size.width - 20;
+      panelHeight = math.min(availableHeight * 0.72, availableHeight - 20);
+    }
+
+    // Material ancestor: at builder level there is no Scaffold above
+    // this layer, and the panel's chips, buttons and text field all
+    // require a Material widget ancestor. A transparent Material
+    // provides it without changing the panel's own design.
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          if (!chat.isOpen)
+            Positioned(
+              right: 16,
+              bottom: 92 + keyboardInset,
+              child: _AssistantButton(
+                available: chat.isAvailable,
+                onTap: chat.openChat,
+              ),
+            ),
+          if (chat.isOpen)
+            Positioned(
+              right: isWide ? 20 : 10,
+              bottom: (isWide ? 20 : 10) + keyboardInset,
+              child: SizedBox(
+                width: panelWidth,
+                height: panelHeight,
+                child: const AssistantChatPanel(),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

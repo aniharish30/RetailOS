@@ -168,19 +168,28 @@ class _AssistantChatPanelState extends State<AssistantChatPanel> {
   Widget _buildMessages(BuildContext context, ChatProvider chat) {
     final messages = chat.messages;
 
-    return ListView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      itemCount: messages.length + (chat.isSending ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == messages.length) {
-          return const _TypingIndicator();
-        }
-        return _MessageBubble(
-          message: messages[index],
-          onRetry: messages[index].isUser
-              ? () => chat.retryMessage(messages[index])
-              : null,
+    // Bubble width is relative to the PANEL's width (from
+    // LayoutBuilder), not the whole window — on a wide web screen the
+    // panel is a 392px card, so window-relative widths would be wrong.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bubbleMaxWidth = constraints.maxWidth * 0.82;
+        return ListView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          itemCount: messages.length + (chat.isSending ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == messages.length) {
+              return const _TypingIndicator();
+            }
+            return _MessageBubble(
+              message: messages[index],
+              maxWidth: bubbleMaxWidth,
+              onRetry: messages[index].isUser
+                  ? () => chat.retryMessage(messages[index])
+                  : null,
+            );
+          },
         );
       },
     );
@@ -281,9 +290,14 @@ class _AssistantChatPanelState extends State<AssistantChatPanel> {
 
 class _MessageBubble extends StatelessWidget {
   final ChatMessage message;
+  final double maxWidth;
   final VoidCallback? onRetry;
 
-  const _MessageBubble({required this.message, this.onRetry});
+  const _MessageBubble({
+    required this.message,
+    required this.maxWidth,
+    this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -305,9 +319,7 @@ class _MessageBubble extends StatelessWidget {
       child: Align(
         alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.78,
-          ),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           decoration: BoxDecoration(
