@@ -16,13 +16,14 @@ class RetailOSLogo extends StatelessWidget {
   });
 
   Widget _buildIcon() {
+    // The RetailOS brand mark: the "hp" monogram (emerald on charcoal).
+    // The artwork is a full rounded tile, so it is clipped to the same
+    // corner radius the old drawn tile used.
     return Container(
       width: iconSize,
       height: iconSize,
       decoration: BoxDecoration(
-        color: AppColors.secondaryBackground,
         borderRadius: BorderRadius.circular(iconSize * 0.25),
-        border: Border.all(color: AppColors.outline, width: 1),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withOpacity(0.25),
@@ -31,11 +32,13 @@ class RetailOSLogo extends StatelessWidget {
           ),
         ],
       ),
-      child: Center(
-        child: Icon(
-          Icons.terminal_rounded,
-          color: AppColors.primary,
-          size: iconSize * 0.52,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(iconSize * 0.25),
+        child: Image.asset(
+          'assets/logo/hp_logo.png',
+          width: iconSize,
+          height: iconSize,
+          fit: BoxFit.cover,
         ),
       ),
     );
