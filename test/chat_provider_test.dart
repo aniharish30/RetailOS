@@ -23,6 +23,7 @@ class FakeAssistantBackend {
   String? lastBusinessHeader;
   String? lastScreen;
   final List<String> receivedMessages = [];
+  final List<List<dynamic>> receivedHistories = [];
 
   http.Client get client => MockClient(_handle);
 
@@ -48,6 +49,7 @@ class FakeAssistantBackend {
       final body = jsonDecode(req.body) as Map<String, dynamic>;
       lastScreen = body['screen']?.toString();
       receivedMessages.add(body['message'].toString());
+      receivedHistories.add((body['history'] as List?) ?? const []);
       return http.Response(
         jsonEncode({
           'success': true,
@@ -169,6 +171,35 @@ void main() {
       );
       expect(chat.messages.last.text, contains('Add Product'));
       expect(assistant.receivedMessages, contains('How do I add a new product?'));
+    });
+
+    test('error bubbles and failed messages are excluded from sent history', () async {
+      final assistant = FakeAssistantBackend();
+      final chat = await makeSignedInChat(assistant);
+
+      // First send fails while offline: creates a failed user message
+      // and a local error bubble.
+      assistant.online = false;
+      await chat.sendMessage('First question that fails');
+      expect(
+        chat.messages.any((m) => m.isError),
+        isTrue,
+        reason: 'an error bubble should exist locally',
+      );
+
+      // Second send succeeds; the history sent with it must contain
+      // neither the error bubble text nor the failed question.
+      assistant.online = true;
+      await chat.sendMessage('How do I add a new product?');
+
+      final history = assistant.receivedHistories.last;
+      final contents = history
+          .map((h) => (h as Map)['content'].toString())
+          .toList();
+      expect(contents.any((c) => c.contains('Cannot reach')), isFalse);
+      expect(contents, isNot(contains('First question that fails')));
+      // The greeting is legitimate history and stays.
+      expect(contents.any((c) => c.contains('RetailOS AI Assistant')), isTrue);
     });
 
     test('clearChat resets the conversation to the greeting', () async {

@@ -118,7 +118,12 @@ export class AssistantService {
           (item) =>
             item &&
             (item.role === 'user' || item.role === 'assistant') &&
-            typeof item.content === 'string',
+            typeof item.content === 'string' &&
+            // Defense in depth: never feed internal error text back
+            // to the model as "history" — a client that kept an old
+            // error bubble in its history could otherwise make the
+            // model repeat raw database errors as an answer.
+            !/prisma\.|invocation:|does not exist in the current database/i.test(item.content),
         )
         .slice(-MAX_HISTORY_ITEMS)
         .map((item) => ({ role: item.role, content: item.content.slice(0, MAX_MESSAGE_LENGTH) })),

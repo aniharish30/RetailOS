@@ -299,3 +299,32 @@ describe('errorHandler 5xx sanitization', () => {
     assert.equal(res.body.message, 'Invalid email or password.');
   });
 });
+
+describe('history sanitization', () => {
+  it('drops history entries containing internal error text before the model sees them', async () => {
+    const provider = fakeProvider();
+    const service = new AssistantService({
+      provider,
+      runTools: async () => ({ toolResults: {}, usedTools: [] }),
+    });
+
+    await service.chat({
+      message: 'Which products are low in stock?',
+      history: [
+        { role: 'user', content: 'Which products are low in stock?' },
+        {
+          role: 'assistant',
+          content:
+            'Invalid `prisma.inventory.findMany()` invocation: The table `public.inventories` does not exist in the current database.',
+        },
+        { role: 'assistant', content: 'You can add a product from the Products tab.' },
+      ],
+      context: CONTEXT,
+    });
+
+    const sent = provider.calls[0].map((m) => m.content).join('\n');
+    assert.ok(!sent.includes('prisma.inventory'));
+    assert.ok(!sent.includes('does not exist in the current database'));
+    assert.ok(sent.includes('You can add a product from the Products tab.'));
+  });
+});

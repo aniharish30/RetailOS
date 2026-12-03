@@ -191,8 +191,16 @@ class ChatProvider extends ChangeNotifier {
 
     try {
       // History = everything before this user message, last 10 turns.
+      // Error bubbles and failed user messages are excluded: they are
+      // local UI state, not conversation, and sending old error text
+      // to the model makes it repeat that text as an "answer".
       final history = _messages
-          .where((m) => m.id != userMessage.id)
+          .where(
+            (m) =>
+                m.id != userMessage.id &&
+                !m.isError &&
+                m.status != ChatMessageStatus.failed,
+          )
           .toList()
           .reversed
           .take(10)
@@ -245,6 +253,7 @@ class ChatProvider extends ChangeNotifier {
         id: _nextId(),
         text: errorText,
         isUser: false,
+        isError: true,
         createdAt: DateTime.now(),
       ),
     );
