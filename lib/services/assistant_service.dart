@@ -1,4 +1,5 @@
 import '../core/network/api_client.dart';
+import '../core/network/api_exception.dart';
 import '../models/chat_message.dart';
 
 /// Talks to the backend AI Assistant endpoints:
@@ -34,6 +35,12 @@ class AssistantService {
 
   /// Sends one message and returns the assistant's reply text.
   /// Throws an ApiException with a user-safe message on failure.
+  ///
+  /// Server errors (5xx) are always re-mapped to a generic friendly
+  /// message here — except 503, whose backend message is authored for
+  /// users ("not configured on the server"). Raw server text for other
+  /// 5xx responses is never shown in the chat, whatever the backend
+  /// sent, so internal details can never leak into the UI.
   Future<String> sendMessage({
     required String message,
     required String businessId,
@@ -41,16 +48,27 @@ class AssistantService {
     String? branchId,
     List<ChatMessage> history = const [],
   }) async {
-    final data = await api.post(
-      '/api/v1/assistant/chat',
-      headers: {'x-business-id': businessId},
-      body: {
-        'message': message,
-        if (screen != null) 'screen': screen,
-        if (branchId != null) 'branchId': branchId,
-        'history': history.map((m) => m.toHistoryJson()).toList(),
-      },
-    );
+    final Map<String, dynamic> data;
+    try {
+      data = await api.post(
+        '/api/v1/assistant/chat',
+        headers: {'x-business-id': businessId},
+        body: {
+          'message': message,
+          if (screen != null) 'screen': screen,
+          if (branchId != null) 'branchId': branchId,
+          'history': history.map((m) => m.toHistoryJson()).toList(),
+        },
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode != null && e.statusCode! >= 500 && e.statusCode != 503) {
+        throw const ApiException(
+          error: 'ServerError',
+          message: 'Something went wrong on the server. Please try again.',
+        );
+      }
+      rethrow;
+    }
 
     final reply = data['reply']?.toString();
     if (reply == null || reply.isEmpty) {

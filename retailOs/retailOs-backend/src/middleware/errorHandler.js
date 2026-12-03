@@ -60,8 +60,13 @@ export function errorHandler(err, req, res, next) {
     }
   }
 
-  // Clean error response: Never leak DB connection string or secrets
-  const clientMessage = statusCode >= 500 && config.isProduction
+  // Clean error response: server-side errors (5xx) NEVER expose their
+  // raw message to clients, in any environment — Prisma/DB errors carry
+  // table names, SQL fragments and other internals. The real error is
+  // logged above for developers. Client errors (<500) keep their
+  // message: those are authored, user-safe strings (validation,
+  // auth, conflict, ...).
+  const clientMessage = statusCode >= 500
     ? 'An unexpected internal server error occurred.'
     : (err.message || 'Internal Server Error');
 

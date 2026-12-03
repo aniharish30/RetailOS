@@ -104,6 +104,21 @@ export async function runDataToolsForQuestion(message, businessId) {
   const toolResults = {};
   const usedTools = [];
 
+  // Each tool runs in isolation: if one data source fails (for example
+  // a database table that does not exist yet), the failure is logged
+  // server-side and that tool is reported as { unavailable: true } —
+  // the raw error NEVER reaches the model or the user, and the rest of
+  // the chat (help answers, other tools) keeps working.
+  async function runTool(name, fn) {
+    usedTools.push(name);
+    try {
+      toolResults[name] = await fn();
+    } catch (err) {
+      console.error(`[assistant] data tool "${name}" failed:`, err);
+      toolResults[name] = { unavailable: true };
+    }
+  }
+
   if (
     text.includes('low stock') ||
     text.includes('low in stock') ||
@@ -111,8 +126,7 @@ export async function runDataToolsForQuestion(message, businessId) {
     text.includes('running low') ||
     text.includes('reorder')
   ) {
-    toolResults.lowStock = await getLowStockItems(businessId);
-    usedTools.push('lowStock');
+    await runTool('lowStock', () => getLowStockItems(businessId));
   }
 
   if (
@@ -121,8 +135,7 @@ export async function runDataToolsForQuestion(message, businessId) {
     text.includes('stock summary') ||
     text.includes('total products')
   ) {
-    toolResults.inventorySummary = await getInventorySummary(businessId);
-    usedTools.push('inventorySummary');
+    await runTool('inventorySummary', () => getInventorySummary(businessId));
   }
 
   if (
@@ -131,8 +144,7 @@ export async function runDataToolsForQuestion(message, businessId) {
     text.includes('purchases this month') ||
     text.includes('recent purchases')
   ) {
-    toolResults.recentPurchases = await getRecentPurchases(businessId);
-    usedTools.push('recentPurchases');
+    await runTool('recentPurchases', () => getRecentPurchases(businessId));
   }
 
   return { toolResults, usedTools };

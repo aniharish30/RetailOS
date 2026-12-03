@@ -228,3 +228,74 @@ describe('rate limiter', () => {
     assert.equal(passedCount, 2);
   });
 });
+
+describe('tool failure resilience', () => {
+  it('chat still answers when a data tool reports unavailable, and instructs honesty', async () => {
+    const provider = fakeProvider();
+    const service = new AssistantService({
+      provider,
+      runTools: async () => ({
+        toolResults: { lowStock: { unavailable: true } },
+        usedTools: ['lowStock'],
+      }),
+    });
+
+    const { reply, usedTools } = await service.chat({
+      message: 'Which products are low in stock?',
+      context: CONTEXT,
+    });
+
+    assert.equal(reply, 'Here are the steps you asked for.');
+    assert.deepEqual(usedTools, ['lowStock']);
+    const contextMessage = provider.calls[0][1].content;
+    assert.ok(contextMessage.includes('could NOT be loaded'));
+    assert.ok(contextMessage.includes('do not invent any numbers'));
+    // No raw technical error text may reach the model context.
+    assert.ok(!contextMessage.includes('prisma'));
+    assert.ok(!contextMessage.includes('does not exist'));
+  });
+
+  it('runDataToolsForQuestion converts a throwing query into { unavailable: true }', async () => {
+    const { runDataToolsForQuestion } = await import('../../src/services/assistant/tools.js');
+    const { prisma } = await import('../../src/config/prisma.js');
+
+    const original = prisma.inventory.findMany;
+    prisma.inventory.findMany = async () => {
+      throw new Error('The table `public.inventories` does not exist in the current database.');
+    };
+    try {
+      const { toolResults, usedTools } = await runDataToolsForQuestion(
+        'Which products are low in stock?',
+        'business-A',
+      );
+      assert.deepEqual(usedTools, ['lowStock']);
+      assert.deepEqual(toolResults.lowStock, { unavailable: true });
+    } finally {
+      prisma.inventory.findMany = original;
+    }
+  });
+});
+
+describe('errorHandler 5xx sanitization', () => {
+  it('never returns raw internal error messages for 500 errors', async () => {
+    const { errorHandler } = await import('../../src/middleware/errorHandler.js');
+    const req = { method: 'POST', url: '/api/v1/assistant/chat' };
+    const res = fakeRes();
+    const err = new Error('Invalid `prisma.inventory.findMany()` invocation: table does not exist');
+    errorHandler(err, req, res, () => {});
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.message, 'An unexpected internal server error occurred.');
+    assert.ok(!JSON.stringify(res.body).includes('prisma'));
+  });
+
+  it('keeps authored messages for client errors (401)', async () => {
+    const { errorHandler } = await import('../../src/middleware/errorHandler.js');
+    const req = { method: 'POST', url: '/api/v1/auth/login' };
+    const res = fakeRes();
+    const err = new Error('Invalid email or password.');
+    err.statusCode = 401;
+    errorHandler(err, req, res, () => {});
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, 'Invalid email or password.');
+  });
+});

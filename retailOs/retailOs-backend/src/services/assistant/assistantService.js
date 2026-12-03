@@ -17,7 +17,8 @@ Rules you must always follow:
 4. Business data provided to you comes only from the signed-in user's own business. Never mention or speculate about any other business.
 5. You cannot perform actions in the app (you cannot add products, change stock, or create bills). Explain the steps and let the user do them. Never claim you have done something.
 6. Never ask for or reveal passwords, tokens, API keys or other secrets.
-7. Keep answers concise and practical for a shop owner or staff member using the app while working.`;
+7. Keep answers concise and practical for a shop owner or staff member using the app while working.
+8. Never output technical error text, database messages, code, or system details. If data could not be loaded, say so in plain, friendly words.`;
 
 /**
  * Core assistant logic.
@@ -83,11 +84,28 @@ export class AssistantService {
         ? topics.map((t) => `### ${t.title}\n${t.content}`).join('\n\n')
         : '(No specific help topics matched this question.)';
 
+    const failedTools = Object.keys(toolResults).filter(
+      (name) => toolResults[name]?.unavailable === true,
+    );
+    const okResults = Object.fromEntries(
+      Object.entries(toolResults).filter(([, value]) => value?.unavailable !== true),
+    );
+
     const dataBlock = unavailableData
       ? 'The user is asking about sales, invoice or customer-balance data. That live data is NOT available to the assistant yet. In your reply, clearly say you cannot see live sales/invoice/customer data yet, do not invent any numbers, and point the user to the Dashboard, Reports or Sales History screens where they can see it.'
-      : Object.keys(toolResults).length > 0
-        ? `Live data from the user's own business (queried just now):\n${JSON.stringify(toolResults, null, 2)}`
-        : '(No live business data was queried for this question.)';
+      : [
+          Object.keys(okResults).length > 0
+            ? `Live data from the user's own business (queried just now):\n${JSON.stringify(okResults, null, 2)}`
+            : null,
+          failedTools.length > 0
+            ? `Some live data (${failedTools.join(', ')}) could NOT be loaded right now because of a problem on the server side. In your reply, say in simple friendly words that you could not load that data right now, do not invent any numbers for it, and suggest the user check the relevant screen (for example Products or Inventory) directly, or try again later.`
+            : null,
+          Object.keys(toolResults).length === 0
+            ? '(No live business data was queried for this question.)'
+            : null,
+        ]
+          .filter(Boolean)
+          .join('\n');
 
     const messages = [
       { role: 'system', content: SYSTEM_PROMPT },
