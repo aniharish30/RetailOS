@@ -16,7 +16,10 @@ app.use(
   cors({
     origin: config.corsOrigin === '*' ? '*' : config.corsOrigin.split(','),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    // x-business-id is required: every tenant-scoped request (assistant,
+    // purchases, future product/inventory routes) sends it, and browsers
+    // block the request at preflight if the header is not allowed here.
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-business-id'],
   })
 );
 
