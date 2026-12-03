@@ -4,7 +4,7 @@ import '../../core/theme/app_typography.dart';
 import '../../widgets/retailos_logo.dart';
 import '../../widgets/app_button.dart';
 import '../auth/login_screen.dart';
-import '../onboarding/business_type_screen.dart';
+import '../auth/register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({Key? key}) : super(key: key);
@@ -83,7 +83,7 @@ class WelcomeScreen extends StatelessWidget {
                 icon: Icons.arrow_forward_rounded,
                 onPressed: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const BusinessTypeScreen()),
+                    MaterialPageRoute(builder: (_) => const RegisterScreen()),
                   );
                 },
               ),

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../services/auth_session_service.dart';
 import '../../widgets/retailos_logo.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../main_shell.dart';
+import '../onboarding/business_type_screen.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -16,22 +20,65 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController(text: 'harish@retailos.in');
-  final _passwordController = TextEditingController(text: '••••••••••••');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  String? _errorMessage;
 
-  void _handleLogin() {
-    setState(() => _isLoading = true);
-    Future.delayed(const Duration(milliseconds: 700), () {
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => _errorMessage = 'Enter your email and password.');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final session = context.read<AuthSessionService>();
+      await session.signIn(email: email, password: password);
+
+      if (!mounted) return;
+
+      // Signed in: onboarded users go to the dashboard, users without a
+      // business go to onboarding.
+      final destination = session.status == SessionStatus.authenticated
+          ? const MainShell()
+          : const BusinessTypeScreen();
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => destination),
+        (route) => false,
+      );
+    } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const MainShell()),
-          (route) => false,
+        setState(() => _errorMessage = e.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _errorMessage =
+              'Something went wrong while signing in. Please try again.',
         );
       }
-    });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -65,13 +112,13 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Enter your credentials to access Harish Supermarket workspace.',
+                'Enter your credentials to access your store workspace.',
                 style: AppTypography.bodyMedium,
               ),
               const SizedBox(height: 32),
 
               AppTextField(
-                label: 'Email or Mobile Number',
+                label: 'Email',
                 hintText: 'e.g. harish@supermarket.in',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -116,6 +163,27 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.error.withOpacity(0.35),
+                    ),
+                  ),
+                  child: Text(
+                    _errorMessage!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
+
               const SizedBox(height: 24),
 
               AppButton(
@@ -123,18 +191,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 width: double.infinity,
                 height: 50,
                 isLoading: _isLoading,
-                onPressed: _handleLogin,
-              ),
-
-              const SizedBox(height: 16),
-
-              // Demo quick entrance button
-              AppButton(
-                text: 'Explore Live Demo Store',
-                variant: AppButtonVariant.secondary,
-                width: double.infinity,
-                height: 48,
-                icon: Icons.storefront_rounded,
                 onPressed: _handleLogin,
               ),
 

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../models/order.dart';
+import '../../services/auth_session_service.dart';
 import '../../services/mock_data_service.dart';
 import '../../widgets/app_metric_card.dart';
 import '../../widgets/app_card.dart';
@@ -50,8 +52,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) setState(() {});
   }
 
+  // Identity shown in the header/greeting. Real values come from the
+  // authenticated session; mock values are only a fallback until the
+  // dashboard's own data modules are migrated to the API.
+  String _displayBusinessName = '';
+  String _displayBranchName = '';
+  String _displayFirstName = '';
+  String _displayInitials = '';
+
   @override
   Widget build(BuildContext context) {
+    final session = context.watch<AuthSessionService>();
+    _displayBusinessName =
+        session.currentBusiness?.name ?? _service.businessName;
+    _displayBranchName =
+        session.currentBranch?.name ?? _service.currentBranch;
+    _displayFirstName = session.user?.firstName ?? 'Harish';
+    final fullName = session.user?.name ?? 'Harish Kumar';
+    _displayInitials = fullName
+        .trim()
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+
     final lowStockItems = _service.products.where((p) => p.isLowStock || p.isOutOfStock).toList();
 
     return Scaffold(
@@ -136,7 +161,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _service.businessName,
+                      _displayBusinessName,
                       style: AppTypography.cardHeading.copyWith(fontWeight: FontWeight.w700),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -150,7 +175,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      _service.currentBranch,
+                      _displayBranchName,
                       style: AppTypography.labelSmall.copyWith(color: AppColors.primary),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -194,7 +219,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               radius: 17,
               backgroundColor: AppColors.surfaceVariant,
               child: Text(
-                'HK',
+                _displayInitials,
                 style: AppTypography.labelSmall.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
@@ -212,7 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Good morning, Harish',
+          'Good morning, $_displayFirstName',
           style: AppTypography.pageHeading.copyWith(fontSize: 22),
         ),
         const SizedBox(height: 2),

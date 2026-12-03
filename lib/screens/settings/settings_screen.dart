@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../services/auth_session_service.dart';
 import '../../services/mock_data_service.dart';
 import '../branches/branch_list_screen.dart';
 import '../customers/customer_list_screen.dart';
@@ -17,6 +19,13 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final service = MockDataService();
+    // Real signed-in user/business from the session, when available.
+    // Mock values remain only as a fallback for the not-yet-migrated
+    // store modules.
+    final session = context.watch<AuthSessionService>();
+    final businessName = session.currentBusiness?.name ?? service.businessName;
+    final branchName = session.currentBranch?.name ?? service.currentBranch;
+    final ownerName = session.user?.name;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -49,11 +58,11 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(service.businessName, style: AppTypography.cardHeading.copyWith(fontSize: 16)),
+                          Text(businessName, style: AppTypography.cardHeading.copyWith(fontSize: 16)),
                           const SizedBox(height: 2),
-                          Text('Owner: Harish Kumar · GSTIN Verified', style: AppTypography.bodySmall),
+                          Text(ownerName != null ? 'Owner: $ownerName' : 'Owner', style: AppTypography.bodySmall),
                           const SizedBox(height: 2),
-                          Text(service.currentBranch, style: AppTypography.labelSmall.copyWith(color: AppColors.primary)),
+                          Text(branchName, style: AppTypography.labelSmall.copyWith(color: AppColors.primary)),
                         ],
                       ),
                     ),
@@ -165,9 +174,12 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Log out
+              // Log out: revokes the refresh token on the server and
+              // clears the local session before returning to Welcome.
               InkWell(
-                onTap: () {
+                onTap: () async {
+                  await context.read<AuthSessionService>().signOut();
+                  if (!context.mounted) return;
                   Navigator.of(context).pushAndRemoveUntil(
                     MaterialPageRoute(builder: (_) => const WelcomeScreen()),
                     (route) => false,

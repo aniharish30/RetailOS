@@ -82,7 +82,7 @@ class OnboardingCompletionScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _buildCheckRow('Default INR currency & GST tax rates loaded'),
                     const SizedBox(height: 10),
-                    _buildCheckRow('Sample supermarket inventory & SKUs initialized'),
+                    _buildCheckRow('Ready to add products and start billing'),
                   ],
                 ),
               ),
