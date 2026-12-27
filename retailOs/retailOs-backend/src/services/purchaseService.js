@@ -4,6 +4,15 @@ import { prisma, Decimal } from '../config/prisma.js';
 export class PurchaseService {
   /** Create a new purchase order */
   static async createPurchase({ businessId, branchId, supplierName, createdById }) {
+    const branch = await prisma.branch.findFirst({
+      where: { id: branchId, businessId },
+      select: { id: true },
+    });
+    if (!branch) {
+      const err = new Error('Branch not found or does not belong to this business.');
+      err.statusCode = 404;
+      throw err;
+    }
     return await prisma.purchase.create({
       data: {
         businessId,
@@ -51,6 +60,17 @@ export class PurchaseService {
     if (purchase.status !== 'ORDERED') {
       const err = new Error('Can only add items to purchases in ORDERED state.');
       err.statusCode = 400;
+      throw err;
+    }
+
+    const productIds = items.map(it => it.productId);
+    const ownedProducts = await prisma.product.findMany({
+      where: { id: { in: productIds }, businessId },
+      select: { id: true },
+    });
+    if (ownedProducts.length !== productIds.length) {
+      const err = new Error('One or more products do not belong to this business.');
+      err.statusCode = 404;
       throw err;
     }
 

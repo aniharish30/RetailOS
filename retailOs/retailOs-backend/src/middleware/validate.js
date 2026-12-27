@@ -258,11 +258,15 @@ export function validateUuidParam(paramName = 'id') {
 export function validatePurchaseCreate(req, res, next) {
   const { businessId, branchId, supplierName } = req.body || {};
 
-  if (!businessId || typeof businessId !== 'string' || !UUID_REGEX.test(businessId)) {
-    return res.status(400).json({
+  // businessId is verified by requireMembership (req.businessId) and is not
+  // required in the body. If a client still sends one, it must match the
+  // verified tenant — a mismatch is a cross-business attempt, not a typo
+  // we silently honour.
+  if (businessId !== undefined && businessId !== req.businessId) {
+    return res.status(403).json({
       success: false,
-      error: 'ValidationError',
-      message: 'Valid businessId is required.',
+      error: 'Forbidden',
+      message: 'businessId does not match the verified business for this request.',
     });
   }
 
@@ -282,7 +286,6 @@ export function validatePurchaseCreate(req, res, next) {
     });
   }
 
-  req.body.businessId = businessId;
   req.body.branchId = branchId;
   req.body.supplierName = supplierName.trim();
   next();

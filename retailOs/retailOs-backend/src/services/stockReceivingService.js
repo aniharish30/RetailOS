@@ -109,7 +109,7 @@ export class StockReceivingService {
 
       for (const reqItem of items) {
         const purchaseItem = itemMap.get(reqItem.purchaseItemId);
-        if (!purchaseItem) {
+        if (!purchaseItem || purchaseItem.purchaseId !== purchaseId) {
           const err = new Error(`PurchaseItem ${reqItem.purchaseItemId} not found for this purchase.`);
           err.statusCode = 400;
           err.code = 'RELATIONSHIP_MISMATCH';

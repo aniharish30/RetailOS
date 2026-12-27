@@ -10,9 +10,11 @@ export class PurchaseController {
   // POST /v1/purchases
   static async create(req, res, next) {
     try {
-      const { businessId, branchId, supplierName } = req.body;
+      const { branchId, supplierName } = req.body;
       const purchase = await PurchaseService.createPurchase({
-        businessId,
+        // Tenant comes from requireMembership, never from the request body:
+        // a body businessId could point at another business.
+        businessId: req.businessId,
         branchId,
         supplierName,
         createdById: req.user.id,
