@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/authController.js';
 import { authenticate } from '../middleware/auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 import {
   validateRegister,
   validateLogin,
@@ -9,14 +10,23 @@ import {
 
 const router = Router();
 
+// Brute-force guard for credential endpoints: per-IP, generous enough
+// for a shop's shared Wi-Fi (many staff behind one NAT address).
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  keyFn: (req) => req.ip || 'anonymous',
+  message: 'Too many attempts. Please wait a few minutes and try again.',
+});
+
 // POST /api/v1/auth/register
-router.post('/register', validateRegister, AuthController.register);
+router.post('/register', authLimiter, validateRegister, AuthController.register);
 
 // POST /api/v1/auth/login
-router.post('/login', validateLogin, AuthController.login);
+router.post('/login', authLimiter, validateLogin, AuthController.login);
 
 // POST /api/v1/auth/refresh
-router.post('/refresh', validateRefreshToken, AuthController.refresh);
+router.post('/refresh', authLimiter, validateRefreshToken, AuthController.refresh);
 
 // POST /api/v1/auth/logout
 router.post('/logout', AuthController.logout);

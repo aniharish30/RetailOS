@@ -25,6 +25,28 @@ export const config = {
   aiLowStockThreshold: parseInt(process.env.AI_LOW_STOCK_THRESHOLD || '10', 10),
 };
 
+// Production guard: never run with the hardcoded dev JWT secrets.
+// Anyone who has seen this repo could forge login tokens for any user.
+const DEV_JWT_SECRETS = new Set([
+  'retailos-dev-jwt-access-secret-32-chars-min',
+  'retailos-dev-jwt-refresh-secret-32-chars-min',
+]);
+if (config.isProduction) {
+  for (const [name, value] of [
+    ['JWT_ACCESS_SECRET', config.jwtAccessSecret],
+    ['JWT_REFRESH_SECRET', config.jwtRefreshSecret],
+  ]) {
+    if (!value || DEV_JWT_SECRETS.has(value) || value.length < 32) {
+      throw new Error(
+        `${name} must be set to a unique secret of at least 32 characters in production.`
+      );
+    }
+  }
+  if (config.corsOrigin === '*') {
+    console.warn('WARNING: CORS_ORIGIN is "*" in production. Set it to your app origin.');
+  }
+}
+
 if (!config.databaseUrl) {
   console.warn('⚠️  WARNING: DATABASE_URL environment variable is not defined.');
 }

@@ -12,7 +12,7 @@
  * @param {(req) => string} [options.keyFn] - defaults to the
  *   authenticated user id, falling back to the client IP.
  */
-export function createRateLimiter({ windowMs, max, keyFn } = {}) {
+export function createRateLimiter({ windowMs, max, keyFn, message } = {}) {
   const hits = new Map(); // key -> { count, resetAt }
 
   const getKey =
@@ -34,7 +34,7 @@ export function createRateLimiter({ windowMs, max, keyFn } = {}) {
       return res.status(429).json({
         success: false,
         error: 'TooManyRequests',
-        message: 'You are sending messages too quickly. Please wait a moment and try again.',
+        message: message || 'Too many requests. Please wait a moment and try again.',
       });
     }
 
