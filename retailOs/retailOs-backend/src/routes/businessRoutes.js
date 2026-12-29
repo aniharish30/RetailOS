@@ -1,13 +1,23 @@
 import { Router } from 'express';
 import { BusinessController } from '../controllers/businessController.js';
-import { validateCreateBusiness, validateUuidParam } from '../middleware/validate.js';
+import { authenticate, requireMembership } from '../middleware/auth.js';
+import { validateUuidParam } from '../middleware/validate.js';
 
 const router = Router();
 
-// POST /api/v1/businesses - Register a new business
-router.post('/', validateCreateBusiness, BusinessController.create);
+// Business creation goes through authenticated onboarding
+// (POST /api/v1/onboarding/business), which also creates the owner's
+// membership and default branch. There is intentionally no public
+// POST /api/v1/businesses: it created orphan tenants with no owner.
 
-// GET /api/v1/businesses/:id - Get business by UUID
-router.get('/:id', validateUuidParam('id'), BusinessController.getById);
+// GET /api/v1/businesses/:id - Get business by UUID (members only;
+// x-business-id header must match :id, enforced in the controller)
+router.get(
+  '/:id',
+  authenticate,
+  requireMembership(),
+  validateUuidParam('id'),
+  BusinessController.getById,
+);
 
 export default router;
